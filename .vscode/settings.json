@@ -1,0 +1,5 @@
+{
+    "cmake.configureOnOpen": false,
+    "C_Cpp.clang_format_style": "file",
+    "editor.formatOnSave": false
+}

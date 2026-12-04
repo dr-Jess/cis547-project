@@ -1,0 +1,27 @@
+# Build output
+build/
+compile_commands.json
+submission.zip
+
+# Test output
+test/*.ll
+test/*.out
+test/*.err
+*.cov
+fuzz_output/
+afl_output/
+
+# Core dumps
+core.*
+
+# Python
+__pycache__/
+.venv/
+
+# Editors / OS
+.*.swp
+.DS_Store
+._*
+
+# Shared VS Code config (overrides the global ignore)
+!.vscode/

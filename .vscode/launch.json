@@ -1,0 +1,30 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            // Debug the pass inside opt. Run `make build` and `make -C test simple0.ll` first.
+            "name": "(gdb) opt + DivZeroPass",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "/usr/bin/opt",
+            "cwd": "${workspaceFolder}",
+            "args": [
+                "-load-pass-plugin=${workspaceFolder}/build/DivZeroPass.so",
+                "-passes=DivZero",
+                "-disable-output",
+                "${workspaceFolder}/test/simple0.ll"
+            ],
+            "stopAtEntry": false,
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": false
+                }
+            ]
+        }
+    ]
+}

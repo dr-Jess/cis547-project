@@ -1,0 +1,59 @@
+// Same environment as the cis547vm labs: the course image, LLVM 14, AFL++, Souffle, KLEE, IKOS, z3.
+// For format details, see https://aka.ms/devcontainer.json.
+{
+	"name": "CIS 547 Project Container",
+	"image": "ghcr.io/cis547/cis547vm:release",
+	// To build the image locally from the course Dockerfile instead of pulling it:
+	//	"build": {
+	//		"dockerfile": "../../cis547vm/Dockerfile",
+	//		"context": "../../cis547vm"
+	//	},
+	"runArgs": [
+		"--cap-add=SYS_PTRACE",
+		"--security-opt",
+		"seccomp=unconfined",
+		"--privileged"
+	],
+
+	// Set the env-variables for the container
+	"remoteEnv": {
+		"LD_LIBRARY_PATH": "${containerWorkspaceFolder}/build:${containerEnv:LD_LIBRARY_PATH}"
+	},
+
+	// Reuse the lab containers' Gemini/Antigravity login volume, so you are already signed in.
+	"mounts": [
+		"source=cis547-gemini,target=/root/.gemini,type=volume"
+	],
+
+	"workspaceMount": "source=${localWorkspaceFolder}/,target=/${localWorkspaceFolderBasename},type=bind",
+	"workspaceFolder": "/${localWorkspaceFolderBasename}",
+
+	"customizations": {
+		"vscode": {
+			"settings": {
+				"cmake.environment": {
+					"LD_LIBRARY_PATH": "${containerWorkspaceFolder}/build:${containerEnv:LD_LIBRARY_PATH}"
+				},
+				"cmake.defaultVariants": {
+					"buildType": {
+						"default": "reldeb"
+					}
+				}
+			},
+			"extensions": [
+				"ms-vscode.cpptools-extension-pack",
+				"RReverser.llvm",
+				"W4RH4WK.souffle-syntax",
+				"mechatroner.rainbow-csv",
+				"ms-python.vscode-pylance",
+				"ms-python.python",
+				"usernamehw.errorlens",
+				"ms-vsliveshare.vsliveshare"
+			]
+		}
+	},
+
+	"features": {
+		"ghcr.io/devcontainers/features/git:1": {}
+	}
+}
