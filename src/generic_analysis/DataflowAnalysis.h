@@ -7,7 +7,6 @@
 #include "llvm/IR/Instruction.h"
 #include <map>
 
-#include "llvm/ADT/iterator.h"
 #include "llvm/IR/BasicBlock.h"
 #include "llvm/IR/Function.h"
 #include "llvm/IR/Value.h"
@@ -49,24 +48,7 @@ public:
  * @param Inst The instruction to get the predecessors of.
  * @return Vector of all predecessors of Inst.
  */
-std::vector<Instruction *> getPredecessors(Instruction *Inst) {
-  std::vector<Instruction *> Ret;
-  auto Block = Inst->getParent();
-  for (auto Iter = Block->rbegin(), End = Block->rend(); Iter != End; ++Iter) {
-    if (&(*Iter) == Inst) {
-      ++Iter;
-      if (Iter != End) {
-        Ret.push_back(&(*Iter));
-        return Ret;
-      }
-      for (auto Pre = llvm::pred_begin(Block), BE = pred_end(Block); Pre != BE; ++Pre) {
-        Ret.push_back(&(*((*Pre)->rbegin())));
-      }
-      return Ret;
-    }
-  }
-  return Ret;
-}
+std::vector<Instruction *> getPredecessors(Instruction *Inst);
 
 /**
  * @brief Get the successors of a given instruction in the control-flow graph.
@@ -74,24 +56,7 @@ std::vector<Instruction *> getPredecessors(Instruction *Inst) {
  * @param Inst The instruction to get the successors of.
  * @return Vector of all successors of Inst.
  */
-std::vector<Instruction *> getSuccessors(Instruction *Inst) {
-  std::vector<Instruction *> Ret;
-  auto Block = Inst->getParent();
-  for (auto Iter = Block->begin(), End = Block->end(); Iter != End; ++Iter) {
-    if (&(*Iter) == Inst) {
-      ++Iter;
-      if (Iter != End) {
-        Ret.push_back(&(*Iter));
-        return Ret;
-      }
-      for (auto Succ = succ_begin(Block), BS = succ_end(Block); Succ != BS; ++Succ) {
-        Ret.push_back(&(*((*Succ)->begin())));
-      }
-      return Ret;
-    }
-  }
-  return Ret;
-}
+std::vector<Instruction *> getSuccessors(Instruction *Inst);
 
 template<typename D>
 class DataflowAnalysis {
@@ -100,7 +65,7 @@ public:
   std::map<Instruction*, D*> OutMap;
 
   DataflowAnalysis(Function &F, FunctionAnalysis<D>& analysis) {
-    SetVector<Instruction *> WorkSet;
+    llvm::SetVector<Instruction *> WorkSet;
 
     /**
      * First, find the arguments of function call and instantiate abstract domain values
