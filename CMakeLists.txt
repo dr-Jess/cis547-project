@@ -27,6 +27,14 @@ add_llvm_library(DivZeroPass MODULE
   src/Utils.cpp
   )
 
+# Double-free / use-after-free checker, run with:
+#   opt -load-pass-plugin=build/MemSafetyPass.so -passes='function(mem2reg),memsafety' ...
+add_llvm_library(MemSafetyPass MODULE
+  src/MemoryModel.cpp
+  src/HeapState.cpp
+  src/MemSafetyAnalysis.cpp
+  )
+
 # Patterns from the labs, uncomment as needed:
 #
 # Runtime library linked into instrumented programs (lab2/lab3/lab5):
