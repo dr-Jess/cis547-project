@@ -16,16 +16,6 @@ add_definitions(${LLVM_DEFINITIONS})
 include_directories(${LLVM_INCLUDE_DIRS} include)
 link_directories(${LLVM_LIBRARY_DIRS} ${CMAKE_CURRENT_BINARY_DIR})
 
-# LLVM pass plugin (based on lab 7: dataflow + pointer analysis), run with:
-#   opt -load-pass-plugin=build/DivZeroPass.so -passes=DivZero ...
-add_llvm_library(DivZeroPass MODULE
-  src/PointerAnalysis.cpp
-  src/DivZeroAnalysis.cpp
-  src/Transfer.cpp
-  src/ChaoticIteration.cpp
-  src/Domain.cpp
-  src/Utils.cpp
-  )
 
 # Double-free / use-after-free checker, run with:
 #   opt -load-pass-plugin=build/MemSafetyPass.so -passes='function(mem2reg),memsafety' ...
@@ -33,6 +23,11 @@ add_llvm_library(MemSafetyPass MODULE
   src/MemoryModel.cpp
   src/HeapState.cpp
   src/MemSafetyAnalysis.cpp
+  )
+
+add_llvm_library(ReachingAnalysis MODULE
+  src/ReachingAnalysis.cpp
+  src/DataflowAnalysis.cpp
   )
 
 # Patterns from the labs, uncomment as needed:
