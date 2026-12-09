@@ -1,0 +1,14 @@
+## How the program runs
+
+The program below is complete: every function that can run is in these files, except C/C++ library functions and the helpers listed next. Functions that no function in these files calls are entry points: each may be called on its own, at any time, starting from the program's initial state (globals at their initializers). Do not assume that unseen code calls any other function or passes it freed memory.
+
+Helpers declared in "std_testcase.h" (not shown):
+- `printLine`, `printWLine`, `printIntLine`, `printLongLine`, `printLongLongLine`, `printStructLine`, `printHexCharLine` and the other `print...Line` functions print their argument; when it is a pointer, they read the memory it points to.
+- `GLOBAL_CONST_TRUE`, `globalTrue` and `globalReturnsTrue()` are always 1; `GLOBAL_CONST_FALSE`, `globalFalse` and `globalReturnsFalse()` are always 0; `GLOBAL_CONST_FIVE` and `globalFive` are always 5. `globalReturnsTrueOrFalse()` returns 0 or 1, unpredictably.
+- `twoIntsStruct` is `struct { int intOne; int intTwo; }`.
+
+## Definitions
+
+- Double free: an operation that frees memory (`free`, `realloc`, `delete`, `delete[]`) whose memory was already freed earlier on the same execution and not allocated again since.
+- Use after free: an operation that reads or writes memory that was already freed earlier on the same execution, or passes a pointer to it to a function that reads or writes through it. Only copying, comparing or assigning the pointer value itself is not a use.
+- A bug is real if at least one execution from an entry point reaches it. Take branch conditions into account: code under a condition that is always false never runs, and a loop or call runs as many times as its code says.

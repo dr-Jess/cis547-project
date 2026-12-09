@@ -18,7 +18,8 @@ namespace dataflow {
  *    basic blocks with a HeapState as the dataflow fact:
  *      In[B]  = join of Out[P] over all predecessors P of B
  *      Out[B] = transfer of every instruction of B, in order, applied to In[B]
- *    Calls to functions defined in the module do not change the state.
+ *    Calls to functions defined in the module do not change the state,
+ *    unless -ms-cautious is given (see below).
  * 3. After the fixpoint, replays each block once and checks every
  *    instruction against the state just before it.
  *
@@ -28,7 +29,16 @@ namespace dataflow {
  * Run with:
  *   opt -load-pass-plugin=build/MemSafetyPass.so \
  *       -passes='function(mem2reg),memsafety' -disable-output file.bc
- * Options: -ms-pta=fs|fi, -ms-report-may=0|1, -ms-debug.
+ * Options: -ms-pta=fs|fi, -ms-report-may=0|1, -ms-cautious, -ms-debug.
+ *
+ * -ms-cautious trades precision for recall, for a later filter (such as an
+ * LLM) to remove the false alarms. It adds two over-approximations:
+ *  - After a call to a function defined in the module (directly or through a
+ *    function pointer), every object the callee or its transitive callees may
+ *    free is MaybeFreed (a weak free).
+ *  - On entry to every function except main, every object that some free in
+ *    the module may release is MaybeFreed: a caller may have freed it.
+ * Both only add MaybeFreed, so the extra reports are conf=may.
  */
 struct MemSafetyAnalysis : public PassInfoMixin<MemSafetyAnalysis> {
   PreservedAnalyses run(Module &M, ModuleAnalysisManager &AM);
@@ -44,7 +54,10 @@ struct MemSafetyAnalysis : public PassInfoMixin<MemSafetyAnalysis> {
   static std::vector<Access> accesses(const Instruction &I);
 
   /// Applies the effect of I on the allocation state H.
-  static void transfer(const Instruction &I, HeapState &H, const MemoryModel &MM);
+  void transfer(const Instruction &I, HeapState &H, const MemoryModel &MM) const;
+
+  /// For -ms-cautious: fills MayFree and FreedAnywhere.
+  void summarize(Module &M, const MemoryModel &MM);
 
   /// Reports a bug at I if one of its accesses may reach freed memory in H.
   void check(const Instruction &I, const HeapState &H, const MemoryModel &MM);
@@ -55,7 +68,15 @@ struct MemSafetyAnalysis : public PassInfoMixin<MemSafetyAnalysis> {
   /// Joins the Out states of B's predecessors.
   HeapState flowIn(const BasicBlock &B) const;
 
+  using ObjSet = std::set<const MemObject *, ObjLess>;
+
   std::map<const BasicBlock *, HeapState> OutMap;
+  /// State at the entry of the function being analysed (empty unless -ms-cautious).
+  HeapState EntryState;
+  /// -ms-cautious: objects each defined function may free, itself or in its callees.
+  std::map<const Function *, ObjSet> MayFree;
+  /// -ms-cautious: objects some free in the module may release.
+  ObjSet FreedAnywhere;
 };
 
 }  // namespace dataflow

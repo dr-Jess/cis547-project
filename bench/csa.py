@@ -135,7 +135,8 @@ def main():
         cases = [json.loads(l) for l in f]
     if args.cwe:
         cases = [c for c in cases if c["cwe"] in {"CWE" + w for w in args.cwe}]
-    sources = find_cases({c["cwe"][3:] for c in cases}, None)
+    sources = find_cases({c["cwe"][3:] for c in cases if "sources" not in c}, None)
+    sources.update({c["case"]: c["sources"] for c in cases if "sources" in c})
     missing = [c["case"] for c in cases if c["case"] not in sources]
     if missing:
         sys.exit(f"sources not found for {len(missing)} cases, e.g. {missing[0]}")

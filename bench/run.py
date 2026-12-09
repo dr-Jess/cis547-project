@@ -9,7 +9,7 @@ Each run is one configuration (a name plus extra opt flags). Results go to
 where reports are the raw BUG lines.
 
 Usage:
-  bench/run.py --config default
+  bench/run.py --config standard
   bench/run.py --config fi --flags="-ms-pta=fi"
   bench/run.py --config all            # every configuration in CONFIGS below
 """
@@ -26,12 +26,15 @@ from common import HERE, PLUGIN, tool
 
 # Configurations used in the evaluation. Each run passes -ms-report-may=1; score.py can
 # drop may-reports afterwards, which is equivalent to -ms-report-may=0.
+# Named on a strictness scale (strict, standard, cautious; see score.py): "strict" is not
+# a run of its own but standard's conf=must reports.
 CONFIGS = {
-    "default": "",
-    "fi": "-ms-pta=fi",
-    "intra": "-ms-interproc=0",
-    "nobranch": "-ms-const-branch=0",
-    "fi-intra-nobranch": "-ms-pta=fi -ms-interproc=0 -ms-const-branch=0",
+    "standard": "",
+    # High recall, low precision: the input to bench/llm_filter.py.
+    "cautious": "-ms-cautious",
+    # Ablation: the same with a field-insensitive points-to analysis.
+    "standard-fi": "-ms-pta=fi",
+    "cautious-fi": "-ms-cautious -ms-pta=fi",
 }
 
 
@@ -76,7 +79,7 @@ def run_config(name, flags, cases, args):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--config", default="default", help="name, or 'all'")
+    ap.add_argument("--config", default="standard", help="name, or 'all'")
     ap.add_argument("--flags", default=None, help="extra opt flags (default: CONFIGS[name])")
     ap.add_argument("--out", default=os.path.join(HERE, "out"))
     ap.add_argument("--cwe", nargs="*", default=None, help="only these CWEs, e.g. 415 416")
