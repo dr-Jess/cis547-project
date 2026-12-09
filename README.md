@@ -118,7 +118,7 @@ on the hand-written programs, and prints every score (`bench/report.py`):
 1. Juliet, all cases: `strict`, `standard`, `cautious` and the baselines, per CWE.
 2. Juliet, the cases the LLM filter ran on (`bench/llm_subset.txt`): the same plus
    `cautious-llm`, with how many cases got well-formed LLM replies.
-3. The hand-written programs: our runs, `cautious-llm` (when it has well-formed replies) and
+3. The hand-written programs: our runs, `cautious-llm` and
    the baselines.
 4. The field-sensitivity ablation, on Juliet and on the hand-written programs.
 
@@ -248,17 +248,21 @@ make bench-llm LLM_FLAGS="--samples 5 -j 8"
 
 ### Results so far
 
-The filter has run on all 210 cases of `bench/llm_subset.txt`; the prompt was written once
-and never tuned on them. The cautious run goes from precision 0.722 to 1.000, with recall
-still 1.000, against CSA's (`csa-newdelete`) recall of 0.486. 23 of the 182 cases with
-warnings got no well-formed reply (the LLM usage limit was reached) and are counted
-unfiltered; they are all CWE-416 cases, where cautious has no false alarms, so this does not
-change the scores. The hand-written set has not been filtered yet (no well-formed replies),
-so `make bench` leaves `cautious-llm` out there.
+The prompt was written once and never tuned on either set. Every case got 3 well-formed
+replies.
+
+- **Juliet subset** (`bench/llm_subset.txt`, 210 cases): the cautious run goes from
+  precision 0.722 to 1.000, with recall still 1.000, against CSA's (`csa-newdelete`) recall
+  of 0.486.
+- **Hand-written set** (20 programs): the cautious run goes from precision 0.500 to 1.000,
+  with recall still 1.000, against CSA's 1.000 / 0.900. The LLM judged 57 warnings and kept
+  10 (one per buggy program); the 3 samples agreed on every one. The reasons it gives are
+  the path facts the static analysis lacks, e.g. on `p13`: "Retain raises refs to 2, so the
+  first release only drops it to 1 and the second release frees s->bytes exactly once."
 
 A control that let the LLM find the bugs on its own, with no static reports, also scored
-1.000 on 70 of these cases, so on Juliet these numbers say little about how much the static
-analysis helps the LLM: the hand-written set is meant to show that.
+1.000 on 70 Juliet cases, so on Juliet these numbers say little about how much the static
+analysis helps the LLM. That control was not run on the hand-written set.
 
 ## Lab 7: divide-by-zero pass
 
