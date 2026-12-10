@@ -33,7 +33,9 @@ raw_ostream &operator<<(raw_ostream &OS, const LocSet &S) {
 //===----------------------------------------------------------------------===//
 
 const Function *getCalledFunction(const CallBase &CB) {
-  return dyn_cast<Function>(CB.getCalledOperand()->stripPointerCasts());
+  // Also through aliases: clang emits C++ complete-object constructors and
+  // destructors (C1/D1) as aliases of the base-object ones (C2/D2).
+  return dyn_cast<Function>(CB.getCalledOperand()->stripPointerCastsAndAliases());
 }
 
 MemCallKind classifyCall(const CallBase &CB) {

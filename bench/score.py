@@ -4,7 +4,9 @@
 Juliet labels functions, not lines. After removing the test-case name from a function's
 (possibly mangled) name, a function whose name contains "bad" (case-insensitive: bad,
 badSink, helperBad, ...) is labeled bad; one containing "good" (good, goodG2B,
-goodB2GSink, ...) is labeled good. Other functions (none in practice) are ignored.
+goodB2GSink, ...) is labeled good. Other functions (none in practice) are ignored. A case
+with a "labels" map (the hand-written programs, see build_hand.py) is labeled by that map
+instead, and its unlisted functions are ignored.
 
     TP: bad function with at least one report     FN: bad function with no report
     FP: good function with at least one report    TN: good function with no report
@@ -17,13 +19,22 @@ case granularity is the fairer recall measure there.
 Only reports of the case's own CWE count (a CWE-416 report in a CWE-415 case is
 ignored), so the checkers are scored per bug class.
 
+Runs are named on a strictness scale (see run.py and README):
+    strict    the standard pass, counting only its conf=must reports. Not a run of its own:
+              it reads results/standard.jsonl and keeps the conf=must reports (VIEWS).
+    standard  the standard pass (results/standard.jsonl), all reports
+    cautious  the pass with -ms-cautious (results/cautious.jsonl), all reports
+    cautious-llm  cautious with its conf=may reports checked by an LLM (llm_filter.py)
+    standard-fi, cautious-fi, strict-fi   the same with -ms-pta=fi (field-insensitive
+              points-to): the field-sensitivity ablation
+
 Outputs Markdown tables (per CWE, per flow variant) to stdout and, with --csv, CSV files.
 
 Usage:
-  bench/score.py default                   # results/default.jsonl, must+may reports
-  bench/score.py default --must-only       # only conf=must (= -ms-report-may=0)
-  bench/score.py default fi intra          # side-by-side table, then each configuration
-  bench/score.py default csa --compare-only  # only the side-by-side table
+  bench/score.py standard                   # results/standard.jsonl, must+may reports
+  bench/score.py strict                     # the same, only conf=must (= --must-only)
+  bench/score.py strict standard cautious   # side-by-side table, then each configuration
+  bench/score.py standard csa --compare-only  # only the side-by-side table
 """
 
 import argparse
@@ -54,10 +65,39 @@ def load_cases(out_dir):
         return {c["case"]: c for c in map(json.loads, f)}
 
 
-def load_results(out_dir, config):
-    path = os.path.join(out_dir, "results", config + ".jsonl")
+# Runs that are another run's results with only its conf=must reports: name -> that run.
+VIEWS = {"strict": "standard", "strict-fi": "standard-fi"}
+
+
+def results_path(out_dir, config):
+    """The file a run's results are in (for a view, the file of the run it views)."""
+    return os.path.join(out_dir, "results", VIEWS.get(config, config) + ".jsonl")
+
+
+def must_reports(rec):
+    """rec with only its conf=must reports."""
+    return dict(rec, reports=[r for r in rec["reports"]
+                              if (m := BUG_RE.match(r)) and m.group(6) == "must"])
+
+
+def load_results(out_dir, config, only=None):
+    with open(results_path(out_dir, config)) as f:
+        results = [json.loads(l) for l in f]
+    if config in VIEWS:
+        results = [must_reports(r) for r in results]
+    if only is not None:
+        results = [r for r in results if r["case"] in only]
+        missing = only - {r["case"] for r in results}
+        if missing:
+            sys.exit(f"{config}: no result for {len(missing)} cases of the subset, "
+                     f"e.g. {sorted(missing)[0]}")
+    return results
+
+
+def load_subset(path):
+    """Case names, one per line (see subset.py)."""
     with open(path) as f:
-        return [json.loads(l) for l in f]
+        return {l.strip() for l in f if l.strip()}
 
 
 class Counts:
@@ -117,7 +157,7 @@ def score(cases, results, must_only, granularity="function"):
             flagged.add(m.group(5))
         units = defaultdict(list)  # label -> [flagged?] per unit
         for fn in info["functions"]:
-            lab = label(fn, info["case"])
+            lab = info["labels"].get(fn) if "labels" in info else label(fn, info["case"])
             if lab:
                 units[lab].append(fn in flagged)
         if granularity == "case":
@@ -166,16 +206,20 @@ def main():
     ap.add_argument("--must-only", action="store_true", help="ignore conf=may reports")
     ap.add_argument("--csv", help="directory to write CSV tables to")
     ap.add_argument("--granularity", choices=["function", "case"], default="function")
+    ap.add_argument("--subset", help="only score the cases listed in this file")
     ap.add_argument("--no-flows", action="store_true", help="skip the per-flow table")
     ap.add_argument("--compare-only", action="store_true",
                     help="with several configs, print only the side-by-side table")
     args = ap.parse_args()
 
     cases = load_cases(args.out)
-    tables = {cfg: score(cases, load_results(args.out, cfg), args.must_only, args.granularity)
+    only = load_subset(args.subset) if args.subset else None
+    tables = {cfg: score(cases, load_results(args.out, cfg, only), args.must_only,
+                         args.granularity)
               for cfg in args.configs}
     suffix = (" (must only)" if args.must_only else "") + (
-        ", per case" if args.granularity == "case" else "")
+        ", per case" if args.granularity == "case" else "") + (
+        f", subset {os.path.basename(args.subset)}" if args.subset else "")
 
     if len(args.configs) > 1:
         rows = []

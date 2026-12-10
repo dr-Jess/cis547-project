@@ -1,0 +1,22 @@
+You are reviewing the warnings of a static analyzer for double-free (CWE-415) and use-after-free (CWE-416) bugs in a C/C++ program. The analyzer over-approximates on purpose: at the start of every function it assumes the caller may already have freed anything that is freed anywhere in the program, after every call it assumes the callee may have freed anything it ever frees, and it does not follow branch conditions. So many warnings are false alarms. For each warning, decide whether the bug can really happen.
+
+{{COMMON}}
+
+## The program
+
+Each file is shown with its line numbers in the left margin followed by `|`. Blank lines are left out, so the numbers skip.
+
+{{SOURCES}}
+
+## The warnings
+
+{{SITES}}
+
+## Reply format
+
+Reply with ONE JSON object and nothing else: no Markdown code fences, no text before or after it. It has exactly one key, "verdicts": a list with one entry per warning, in the order above. Each entry is an object with exactly these keys:
+- "id": the warning's number;
+- "reason": one short sentence: which execution makes it a real bug, or why none does;
+- "real": true if the bug can really happen, false if it is a false alarm.
+
+Example: {"verdicts": [{"id": 1, "reason": "...", "real": false}, {"id": 2, "reason": "...", "real": true}]}
