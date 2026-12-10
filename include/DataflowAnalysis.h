@@ -33,7 +33,7 @@ template<class L>
 std::string llvm_type_to_str(L& llvm_class) {
   std::string str = std::string();
   llvm::raw_string_ostream stream(str);
-  stream << llvm_class;
+  llvm_class.print(stream);
   return str;
 }
 
@@ -94,19 +94,6 @@ public:
 
     llvm::SetVector<Instruction *> WorkSet;
 
-    /**
-     * First, find the arguments of function call and instantiate abstract domain values
-     * for each argument.
-     * Initialize the WorkSet and PointerSet with all the instructions in the function.
-     *
-     * While the WorkSet is not empty:
-     * - Pop an instruction from the WorkSet.
-     * - Construct it's Incoming Memory using flowIn.
-     * - Evaluate the instruction using transfer and create the OutMemory.
-     * - Use flowOut along with the previous Out memory and the current Out
-     *   memory, to check if there is a difference between the two to update the
-     *   OutMap and add all successors to WorkSet.
-     */
     if (F->empty())
       return;
 
