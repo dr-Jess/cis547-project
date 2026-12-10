@@ -22,7 +22,11 @@ void BoundsChecks(llvm::Function* F) {
                     for (auto t : *val) {
                         if (x.ptr_bound.contains(t)) {
                             if (x.ptr_bound[t] <= max_mem_offset) {
-                                llvm::errs() << "Bound overrun at " << llvm_type_to_str(*inst) << " with max offset of " << max_mem_offset << " and potential bound of " << x.ptr_bound[t] << "\n";
+                                std::string Loc = "?:0";
+                                if (const llvm::DebugLoc &DL = inst->getDebugLoc()) {
+                                    Loc = DL->getFilename().str() + ":" + std::to_string(DL.getLine());\
+                                }
+                                llvm::outs() << "BUG " << ("CWE-125 Out-of-bounds Read ") << Loc << " fn=" << inst->getFunction()->getName() << " conf=" << "may" << "\n";
                             }
                         }
                     }

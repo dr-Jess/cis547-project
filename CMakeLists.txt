@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.10)
 project(cis547-project)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(LLVM 14 REQUIRED CONFIG)
@@ -25,8 +25,14 @@ add_llvm_library(MemSafetyPass MODULE
   src/MemSafetyAnalysis.cpp
   )
 
-add_llvm_library(ReachingAnalysis MODULE
+# add_llvm_library(ReachingAnalysis MODULE
+#   src/ReachingAnalysis.cpp
+#   src/DataflowAnalysis.cpp
+#   )
+
+add_llvm_library(BoundsAnalysis MODULE
   src/ReachingAnalysis.cpp
+  src/BoundsAnalysis.cpp
   src/DataflowAnalysis.cpp
   )
 
