@@ -8,6 +8,8 @@ import subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 PLUGIN = os.path.join(ROOT, "build", "MemSafetyPass.so")
+PLUGIN2 = os.path.join(ROOT, "build", "BoundsAnalysis.so")
+
 
 
 @functools.lru_cache(maxsize=None)

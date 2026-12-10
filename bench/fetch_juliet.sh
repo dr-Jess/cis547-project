@@ -20,9 +20,9 @@ trap 'rm -rf "$TMP"' EXIT
 echo "Downloading Juliet 1.3..."
 curl -fL --retry 3 -o "$TMP/juliet.zip" "$URL"
 
-echo "Extracting CWE415, CWE416, CWE122 and testcasesupport..."
+echo "Extracting CWE415, CWE416, CWE122, CWE126 and testcasesupport..."
 unzip -q "$TMP/juliet.zip" \
-  'C/testcases/CWE415_*' 'C/testcases/CWE416_*' 'C/testcases/CWE122_*' \
+  'C/testcases/CWE415_*' 'C/testcases/CWE416_*' 'C/testcases/CWE126_*' 'C/testcases/CWE122_*' \
   'C/testcasesupport/*' -d "$TMP/x"
 mkdir -p "$DEST"
 mv "$TMP/x/C/testcases" "$TMP/x/C/testcasesupport" "$DEST/"

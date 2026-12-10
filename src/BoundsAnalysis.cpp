@@ -26,7 +26,7 @@ void BoundsChecks(llvm::Function* F) {
                                 if (const llvm::DebugLoc &DL = inst->getDebugLoc()) {
                                     Loc = DL->getFilename().str() + ":" + std::to_string(DL.getLine());\
                                 }
-                                llvm::outs() << "BUG " << ("CWE-125 Out-of-bounds Read ") << Loc << " fn=" << inst->getFunction()->getName() << " conf=" << "may" << "\n";
+                                llvm::outs() << "BUG " << ("CWE-126 Buffer Over-read ") << Loc << " fn=" << inst->getFunction()->getName() << " conf=" << "may" << "\n";
                             }
                         }
                     }

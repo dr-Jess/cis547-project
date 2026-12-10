@@ -22,7 +22,7 @@ FORMAT_SRC:=$(shell find src include lib -type f \( -name '*.cpp' -o -name '*.h'
 ABLATIONS ?= standard-fi cautious-fi
 CONFIG ?= standard
 FLAGS ?=
-CWE ?= 415 416
+CWE ?= 415 416 126
 SCORE_FLAGS ?= --granularity=case
 JULIET_CASES := bench/out/cases.jsonl
 # Clang Static Analyzer baselines: each name is a run, <name>_CHECKERS its checkers.

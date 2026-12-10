@@ -22,7 +22,7 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from common import HERE, PLUGIN, tool
+from common import HERE, PLUGIN, tool, PLUGIN2
 
 # Configurations used in the evaluation. Each run passes -ms-report-may=1; score.py can
 # drop may-reports afterwards, which is equivalent to -ms-report-may=0.
@@ -40,8 +40,8 @@ CONFIGS = {
 
 def run_case(info, out_dir, flags, timeout):
     bc = os.path.join(out_dir, info["bc"])
-    cmd = [tool("opt"), f"-load={PLUGIN}", f"-load-pass-plugin={PLUGIN}",
-           "-passes=function(mem2reg),memsafety", "-disable-output", "-ms-report-may=1",
+    cmd = [tool("opt"), f"-load={PLUGIN}", f"-load={PLUGIN2}", f"-load-pass-plugin={PLUGIN}", f"-load-pass-plugin={PLUGIN2}",
+           "-passes=function(mem2reg),memsafety,bounds", "-disable-output", "-ms-report-may=1",
            *flags, bc]
     start = time.perf_counter()
     try:
