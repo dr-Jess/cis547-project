@@ -13,6 +13,7 @@ void BoundsChecks(llvm::Function* F) {
             llvm::APInt res = llvm::APInt(64, 0, false);
             Gep->accumulateConstantOffset(F->getParent()->getDataLayout(), res);
             uint64_t offset = res.getZExtValue();
+            uint64_t max_mem_offset = offset + F->getParent()->getDataLayout().getTypeAllocSize(Gep->getResultElementType());
             auto InMapData = funcAnalysis.InMap[inst];
             if (InMapData->contains(variableId(Ptr))) {
                 auto ptr_val = InMapData->at(variableId(Ptr));
@@ -20,8 +21,8 @@ void BoundsChecks(llvm::Function* F) {
                     auto val = ptr_val.getAsPointer().value();
                     for (auto t : *val) {
                         if (x.ptr_bound.contains(t)) {
-                            if (x.ptr_bound[t] <= offset) {
-                                llvm::errs() << "Bound overrun at " << llvm_type_to_str(*inst) << " with offset of " << offset << " and potential bound of " << x.ptr_bound[t] << "\n";
+                            if (x.ptr_bound[t] <= max_mem_offset) {
+                                llvm::errs() << "Bound overrun at " << llvm_type_to_str(*inst) << " with max offset of " << max_mem_offset << " and potential bound of " << x.ptr_bound[t] << "\n";
                             }
                         }
                     }

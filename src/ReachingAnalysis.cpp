@@ -127,7 +127,6 @@ ReachingMap* PointerReachingAnalysis::transfer(Instruction* I, ReachingMap* In) 
             if (type_size.hasValue()) {
                 auto c = type_size.getValue().getKnownMinSize() / 8;
                 ptr_bound.insert_or_assign(addressId(I), c);
-                llvm::errs() << variableId(I) <<" ALLOCA ARRAY WITH BOUND: " << c << "\n";
             }
         }
     } else if (auto Call = llvm::dyn_cast<llvm::CallInst>(I)) {
